@@ -42,7 +42,7 @@
         border
         @selection-change="handleSelectionChange"
       >
-        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column v-if="!isFromPageClick" type="selection" width="55" align="center" />
         <el-table-column label="字典项标签" prop="label" />
         <el-table-column label="字典项值" prop="value" />
         <el-table-column label="排序" prop="sort" />
@@ -54,8 +54,18 @@
           </template>
         </el-table-column>
 
-        <el-table-column fixed="right" label="操作" align="center" width="220">
+        <el-table-column fixed="right" label="操作" align="center" width="350">
           <template #default="scope">
+            <el-button
+              v-if="isFromPageClick"
+              type="success"
+              link
+              size="small"
+              icon="edit"
+              @click.stop="handleChooseDict(scope.row)"
+            >
+              选择该字段到表单中
+            </el-button>
             <el-button
               type="primary"
               link
@@ -139,10 +149,24 @@
 
 <script setup lang="ts">
 import DictAPI, { DictItemPageQuery, DictItemPageVO, DictItemForm } from "@/api/system/dict.api";
+const props = defineProps({
+  dictCodeData: {
+    type: String,
+    default: "",
+  },
+  isFromPageClick: {
+    type: Boolean,
+    default: false,
+  },
+});
+
+const emit = defineEmits(["chooseDict"]);
+
+const { dictCodeData, isFromPageClick } = toRefs(props);
 
 const route = useRoute();
 
-const dictCode = ref(route.query.dictCode as string);
+const dictCode = ref(dictCodeData.value ? dictCodeData.value : (route.query.dictCode as string));
 
 const queryFormRef = ref();
 const dataFormRef = ref();
@@ -281,6 +305,12 @@ function handleDelete(id?: number) {
       ElMessage.info("已取消删除");
     }
   );
+}
+/**
+ * 将字典信息传到表单层级去
+ */
+function handleChooseDict(row: DictItemPageVO) {
+  emit("chooseDict", row);
 }
 
 onMounted(() => {

@@ -130,10 +130,23 @@
         </div>
       </template>
     </el-dialog>
+    <ElDialog
+      v-model="dictItemDialog.visible"
+      :title="dictItemDialog.title"
+      width="80%"
+      destroy-on-close
+    >
+      <DictItem
+        :dict-code-data="dictItemDialog.dictCode"
+        :is-from-page-click="isFromPageClick"
+        @chooseDict="handleChooseDict"
+      />
+    </ElDialog>
   </div>
 </template>
 
 <script setup lang="ts">
+import DictItem from "@/views/system/dict/dict-item.vue";
 defineOptions({
   name: "Dict",
   inherititems: false,
@@ -143,6 +156,20 @@ import DictAPI, { DictPageQuery, DictPageVO, DictForm } from "@/api/system/dict.
 
 import router from "@/router";
 
+const props = defineProps({
+  isFromPageClick: {
+    type: Boolean,
+    default: false,
+  },
+});
+
+const dictItemDialog = ref({
+  visible: false,
+  title: "选择字典",
+});
+
+const { isFromPageClick } = toRefs(props);
+const emit = defineEmits(["chooseDict"]);
 const queryFormRef = ref();
 const dataFormRef = ref();
 
@@ -160,6 +187,7 @@ const tableData = ref<DictPageVO[]>();
 const dialog = reactive({
   title: "",
   visible: false,
+  dictCode: "",
 });
 
 const formData = reactive<DictForm>({});
@@ -288,10 +316,21 @@ function handleDelete(id?: number) {
 
 // 打开字典项
 function handleOpenDictData(row: DictPageVO) {
+  if (isFromPageClick.value) {
+    dictItemDialog.value.visible = true;
+    dictItemDialog.value.title = "【" + row.name + "】字典数据";
+    dictItemDialog.value.dictCode = row.dictCode;
+    return;
+  }
   router.push({
     path: "/system/dict-item",
     query: { dictCode: row.dictCode, title: "【" + row.name + "】字典数据" },
   });
+}
+
+function handleChooseDict(row: DictPageVO) {
+  emit("chooseDict", row);
+  dictItemDialog.value.visible = false;
 }
 
 onMounted(() => {

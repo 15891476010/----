@@ -56,6 +56,21 @@ const ConfigAPI = {
       method: "PUT",
     });
   },
+
+  getConfigByTemplateId(formId: number) {
+    return request({
+      url: `${CONFIG_BASE_URL}/formId?formId=${formId}`,
+      method: "GET",
+    });
+  },
+
+  updateConfigByTemplateId(formId: number, data: Map<string, string>) {
+    return request({
+      url: `${CONFIG_BASE_URL}/formId?formId=${formId}`,
+      method: "PUT",
+      data,
+    });
+  },
 };
 
 export default ConfigAPI;
