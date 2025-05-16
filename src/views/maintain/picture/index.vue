@@ -676,7 +676,7 @@ onMounted(() => {
   margin-right: 16px;
 }
 
-.image-item {
+.list-view .image-item {
   background-color: #fff;
   border-radius: 4px;
   overflow: hidden;
@@ -694,7 +694,7 @@ onMounted(() => {
   border: 2px solid var(--el-color-primary);
 }
 
-.image-wrapper {
+.list-view .image-wrapper {
   position: relative;
   overflow: hidden;
 }
