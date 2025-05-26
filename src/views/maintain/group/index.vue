@@ -72,7 +72,7 @@
               type="success"
               size="small"
               link
-              @click="handleOpenGroupList(scope.row.formId)"
+              @click="handleOpenGroupList(scope.row.formId, scope.row.id)"
             >
               <template #icon><List /></template>
               数据列表
@@ -314,8 +314,8 @@ function handleDelete(id?: number) {
   );
 }
 
-function handleOpenGroupList(id: number) {
-  groupListRef.value!.show(id);
+function handleOpenGroupList(id: number, gid: number) {
+  groupListRef.value!.show(id, gid);
 }
 
 /**

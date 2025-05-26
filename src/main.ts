@@ -31,7 +31,6 @@ const indexData = ref(null);
 async function loadIndexData() {
   try {
     const res = await PublicApi.getIndexDataApi();
-    console.log("Index data loaded:", res);
     setIndexData(res);
     indexData.value = res;
   } catch (error) {

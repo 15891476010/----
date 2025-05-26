@@ -76,7 +76,12 @@
             </template>
           </template>
           <el-table-column key="sort" label="数据排序" prop="sort" min-width="150" align="center" />
-          <el-table-column key="status" label="状态" prop="status" min-width="150" align="center" />
+          <el-table-column key="status" label="状态" prop="status" min-width="150" align="center">
+            <template #default="scope">
+              <el-tag v-if="scope.row.status" type="success">显示</el-tag>
+              <el-tag v-else type="danger">隐藏</el-tag>
+            </template>
+          </el-table-column>
           <el-table-column fixed="right" label="操作" width="220">
             <template #default="scope">
               <el-button
@@ -184,6 +189,8 @@ const queryParams = reactive<SysGroupDataPageQuery>({
   gid: 0,
 });
 
+const fromId = ref(0);
+
 // 组合分类数据表格数据
 const pageData = ref<SysGroupDataPageVO[]>([]);
 
@@ -194,7 +201,10 @@ const dialog = reactive({
 });
 
 // 组合分类数据表单数据
-const formData = reactive<SysGroupDataForm>({});
+const formData = reactive<SysGroupDataForm>({
+  sort: 0,
+  status: true,
+});
 
 // 组合分类数据表单校验规则
 const rules = reactive({
@@ -218,7 +228,7 @@ function handleQuery() {
     });
 }
 async function getFormTemp() {
-  const res = await SysFormTempAPI.getFormData(queryParams.gid);
+  const res = await SysFormTempAPI.getFormData(fromId.value);
   formConf.value.rule = JSON.parse(JSON.parse(res.content).rule);
   formConf.value.options = JSON.parse(JSON.parse(res.content).options);
 }
@@ -314,8 +324,9 @@ function handleDelete(id?: number) {
     }
   );
 }
-function show(id?: number) {
-  queryParams.gid = id;
+function show(id?: number, gid?: number) {
+  queryParams.gid = gid;
+  fromId.value = id;
   handleQuery();
   getFormTemp();
   isShow.value = true;

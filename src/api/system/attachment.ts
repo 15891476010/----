@@ -104,6 +104,15 @@ const AttachmentAPI = {
       method: "delete",
     });
   },
+  /**
+   * 根据文件名查询文件url
+   */
+  getFileUrl(name: string) {
+    return request<any, string>({
+      url: `${ATTACHMENT_BASE_URL}/${name}`,
+      method: "get",
+    });
+  },
 };
 
 export default AttachmentAPI;

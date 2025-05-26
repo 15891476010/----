@@ -623,7 +623,6 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   padding: 16px;
-  overflow: hidden;
 }
 
 .hidden-upload {
@@ -637,12 +636,8 @@ onMounted(() => {
   margin-bottom: 16px;
 }
 
-.search-box {
-  width: 300px;
-}
-
 .picture-display {
-  flex: 1;
+  width: 70vw;
   overflow: hidden;
 }
 
@@ -676,7 +671,7 @@ onMounted(() => {
   margin-right: 16px;
 }
 
-.list-view .image-item {
+.image-item {
   background-color: #fff;
   border-radius: 4px;
   overflow: hidden;
@@ -694,7 +689,7 @@ onMounted(() => {
   border: 2px solid var(--el-color-primary);
 }
 
-.list-view .image-wrapper {
+.image-wrapper {
   position: relative;
   overflow: hidden;
 }
