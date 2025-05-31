@@ -52,7 +52,7 @@ const props = defineProps({
     required: true,
   },
   modelValue: {
-    type: [String, Number, Array],
+    type: [String, Number, Array, Boolean],
     required: false,
   },
   type: {

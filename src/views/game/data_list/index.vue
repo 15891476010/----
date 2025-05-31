@@ -11,6 +11,16 @@
               @keyup.enter="handleQuery()"
             />
           </el-form-item>
+          <el-form-item label="游戏供应商" prop="provider">
+            <el-select v-model="queryParams.provider" style="width: 240px">
+              <el-option
+                v-for="item in providerList"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
           <el-form-item label="状态" prop="status">
             <el-switch v-model="queryParams.status" :active-value="true" :inactive-value="false" />
           </el-form-item>
@@ -92,6 +102,13 @@
             </template>
           </el-table-column>
           <el-table-column key="sort" label="排序" prop="sort" min-width="150" align="center" />
+          <el-table-column
+            key="provider"
+            label="供应商"
+            prop="provider"
+            min-width="150"
+            align="center"
+          />
           <el-table-column key="status" label="状态" prop="status" min-width="150" align="center">
             <template #default="scope">
               <el-tag v-if="scope.row.status" type="success">显示</el-tag>
@@ -181,6 +198,17 @@
             <el-input v-model="formData.tag" placeholder="描述标签(PG/BB)" />
           </el-form-item>
 
+          <el-form-item label="游戏供应商" prop="provider">
+            <el-select v-model="formData.provider" style="width: 240px">
+              <el-option
+                v-for="item in providerList"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+
           <el-form-item label="排序" prop="sort">
             <el-input v-model="formData.sort" placeholder="排序" />
           </el-form-item>
@@ -210,6 +238,7 @@
 <script setup lang="ts">
 import PictureCom from "@/views/maintain/picture/index.vue";
 import AttachmentAPI from "@/api/system/attachment";
+import GameAPI from "@/api/game/game";
 // @ts-ignore
 import * as XLSX from "xlsx";
 
@@ -251,6 +280,7 @@ const queryParams = reactive<GameCategoryDataPageQuery>({
   pageSize: 10,
   status: true,
   pid: 0,
+  provider: "",
 });
 
 // 游戏列表格数据
@@ -261,6 +291,8 @@ const dialog = reactive({
   title: "",
   visible: false,
 });
+
+const providerList = ref<any>([]);
 
 // 游戏列表单数据
 const formData = reactive<GameCategoryDataForm & { tag?: string }>({
@@ -284,6 +316,13 @@ function show(id: number) {
   queryParams.pid = id;
   isShow.value = true;
   handleQuery();
+}
+
+function getProviderList() {
+  GameAPI.getProviderList().then((res) => {
+    console.log(res);
+    providerList.value = res;
+  });
 }
 
 /** 查询游戏列 */
@@ -460,5 +499,6 @@ async function onExcelChange(e: Event) {
 
 onMounted(() => {
   handleQuery();
+  getProviderList();
 });
 </script>

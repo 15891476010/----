@@ -74,6 +74,8 @@ export interface GameCategoryDataPageQuery extends PageQuery {
   title?: string;
   /** 状态 */
   status?: boolean;
+  /** 游戏供应商 */
+  provider?: string;
 }
 
 /** 游戏列表单对象 */
@@ -98,6 +100,8 @@ export interface GameCategoryDataForm {
   updateTime?: Date;
   /** 是否删除 */
   isDeleted?: number;
+  /** 供应商 */
+  provider?: string;
 }
 
 /** 游戏列分页对象 */

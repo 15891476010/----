@@ -56,7 +56,16 @@
           min-width="150"
           align="center"
         />
-        <el-table-column key="avatar" label="头像" prop="avatar" min-width="150" align="center" />
+        <el-table-column key="avatar" label="头像" align="center">
+          <template #default="scope">
+            <el-image
+              style="width: 50px; height: 50px"
+              :src="indexData.imagePrefix + scope.row.avatar"
+              fit="contain"
+              :preview-src-list="[indexData.imagePrefix + scope.row.avatar]"
+            />
+          </template>
+        </el-table-column>
         <el-table-column
           key="realName"
           label="真实姓名"
@@ -192,6 +201,8 @@ defineOptions({
 
 import EbUserAPI, { EbUserPageVO, EbUserForm, EbUserPageQuery } from "@/api/index/eb-user";
 
+import { getIndexData } from "@/utils/auth";
+const indexData = getIndexData();
 const queryFormRef = ref();
 const dataFormRef = ref();
 

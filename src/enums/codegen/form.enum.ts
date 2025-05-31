@@ -12,4 +12,5 @@ export const FormTypeEnum: Record<string, OptionType> = {
   DATE: { value: 8, label: "日期框" },
   DATE_TIME: { value: 9, label: "日期时间框" },
   HIDDEN: { value: 10, label: "隐藏域" },
+  UPLOAD_IMAGE: { value: 11, label: "自定义图片上传" },
 };

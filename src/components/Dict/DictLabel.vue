@@ -11,7 +11,7 @@ import { useDictStore } from "@/store";
 
 const props = defineProps({
   code: String, // 字典编码
-  modelValue: [String, Number], // 字典项的值
+  modelValue: [String, Number, Boolean], // 字典项的值
   size: {
     type: String,
     default: "default", // 标签大小
@@ -34,6 +34,9 @@ const getLabelAndTagByValue = async (dictCode: string, value: any) => {
   // 从缓存中获取字典数据
   const dictItems = dictStore.getDictItems(dictCode);
   // 查找对应的字典项
+  if (typeof value === "boolean") {
+    value = value ? "true" : "false";
+  }
   const dictItem = dictItems.find((item) => item.value == value);
   return {
     label: dictItem?.label || "",

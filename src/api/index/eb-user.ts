@@ -1,6 +1,6 @@
 import request from "@/utils/request";
 
-const EBUSER_BASE_URL = "/api/v1/eb-user";
+const EBUSER_BASE_URL = "/api/v2/user";
 
 const EbUserAPI = {
   /** 获取前端用户分页数据 */

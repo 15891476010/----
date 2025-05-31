@@ -30,3 +30,10 @@ const fontColor = computed(() => {
   return settingsStore.theme === ThemeMode.DARK ? "rgba(255, 255, 255, .15)" : "rgba(0, 0, 0, .15)";
 });
 </script>
+
+<style lang="scss">
+/* 强制提升图片预览弹窗的层级 */
+.el-image-viewer__wrapper {
+  z-index: 99999 !important;
+}
+</style>
