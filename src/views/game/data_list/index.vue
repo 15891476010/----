@@ -115,6 +115,12 @@
               <el-tag v-else type="danger">隐藏</el-tag>
             </template>
           </el-table-column>
+          <el-table-column key="isHot" label="热门" prop="isHot" min-width="150" align="center">
+            <template #default="scope">
+              <el-tag v-if="scope.row.isHot" type="success">是</el-tag>
+              <el-tag v-else type="danger">否</el-tag>
+            </template>
+          </el-table-column>
           <el-table-column key="tag" label="标签" prop="tag" min-width="150" align="center" />
           <el-table-column
             key="targetUrl"
@@ -216,6 +222,9 @@
           <el-form-item label="状态" prop="status">
             <el-switch v-model="formData.status" :active-value="true" :inactive-value="false" />
           </el-form-item>
+          <el-form-item label="是否热门" prop="isHot">
+            <el-switch v-model="formData.isHot" :active-value="true" :inactive-value="false" />
+          </el-form-item>
 
           <el-form-item label="跳转链接" prop="targetUrl">
             <el-input v-model="formData.targetUrl" placeholder="跳转链接" />
@@ -298,6 +307,7 @@ const providerList = ref<any>([]);
 const formData = reactive<GameCategoryDataForm & { tag?: string }>({
   status: 1,
   tag: "",
+  isHot: false,
 });
 
 // 游戏列表单校验规则

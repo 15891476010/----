@@ -102,6 +102,8 @@ export interface GameCategoryDataForm {
   isDeleted?: number;
   /** 供应商 */
   provider?: string;
+  /** 是否热门 */
+  isHot?: boolean;
 }
 
 /** 游戏列分页对象 */
