@@ -53,6 +53,13 @@
           min-width="150"
           align="center"
         />
+        <el-table-column
+          key="gameType"
+          label="游戏类型"
+          prop="gameType"
+          min-width="150"
+          align="center"
+        />
         <el-table-column key="icon" label="选中游戏图标" prop="icon" min-width="150" align="center">
           <template #default="scope">
             <el-image
@@ -153,6 +160,10 @@
       <el-form ref="dataFormRef" :model="formData" :rules="rules" label-width="100px">
         <el-form-item label="游戏分类名称" prop="title">
           <el-input v-model="formData.title" placeholder="游戏分类名称" />
+        </el-form-item>
+
+        <el-form-item label="游戏类型" prop="title">
+          <el-input v-model="formData.gameType" placeholder="游戏类型" />
         </el-form-item>
 
         <el-form-item label="选中时分类图标" prop="icon">

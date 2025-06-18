@@ -62,6 +62,15 @@ const GameCategoryAPI = {
       method: "delete",
     });
   },
+  /**
+   * 获取游戏分类Options
+   */
+  getOptions() {
+    return request({
+      url: `${GAMECATEGORY_BASE_URL}/options`,
+      method: "get",
+    });
+  },
 };
 
 export default GameCategoryAPI;
