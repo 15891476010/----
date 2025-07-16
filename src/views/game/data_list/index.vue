@@ -94,11 +94,7 @@
             align="center"
           >
             <template #default="scope">
-              <el-image
-                style="width: 50px; height: 50px"
-                :src="indexData.imagePrefix + scope.row.icon"
-                fit="contain"
-              />
+              <el-image style="width: 50px; height: 50px" :src="scope.row.icon" fit="contain" />
             </template>
           </el-table-column>
           <el-table-column key="sort" label="排序" prop="sort" min-width="150" align="center" />
@@ -123,9 +119,44 @@
           </el-table-column>
           <el-table-column key="tag" label="标签" prop="tag" min-width="150" align="center" />
           <el-table-column
-            key="targetUrl"
-            label="跳转链接"
-            prop="targetUrl"
+            key="platType"
+            label="游戏平台"
+            prop="platType"
+            min-width="150"
+            align="center"
+          />
+          <el-table-column
+            key="zhHans"
+            label="简体中文"
+            prop="zhHans"
+            min-width="150"
+            align="center"
+          />
+          <el-table-column
+            key="zhHant"
+            label="繁体中文"
+            prop="zhHant"
+            min-width="150"
+            align="center"
+          />
+          <el-table-column key="en" label="英语" prop="en" min-width="150" align="center" />
+          <el-table-column
+            key="ingress"
+            label="支持终端"
+            prop="ingress"
+            min-width="150"
+            align="center"
+          >
+            <template #default="scope">
+              <el-tag v-if="scope.row.ingress == 1" type="success">手机网页端</el-tag>
+              <el-tag v-else-if="scope.row.ingress == 2" type="primary">电脑网页端</el-tag>
+              <el-tag v-else-if="scope.row.ingress == 3" type="warning">手机/电脑网页端</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column
+            key="gameCode"
+            label="游戏代码"
+            prop="gameCode"
             min-width="150"
             align="center"
           />
@@ -384,7 +415,7 @@ function handleSubmit() {
           .then(() => {
             ElMessage.success("修改成功");
             handleCloseDialog();
-            handleResetQuery();
+            handleQuery();
           })
           .finally(() => (loading.value = false));
       } else {

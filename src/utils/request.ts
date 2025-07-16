@@ -3,8 +3,18 @@ import qs from "qs";
 import { useUserStoreHook } from "@/store/modules/user.store";
 import { ResultEnum } from "@/enums/api/result.enum";
 import { getAccessToken } from "@/utils/auth";
+import { ElLoading, ElMessage } from "element-plus";
 import router from "@/router";
 
+const loadingConfig = {
+  lock: true,
+  text: "加载中...",
+  background: "rgba(0, 0, 0, 0.7)",
+  fullscreen: true,
+};
+
+// 创建全局Loading
+const loadingInstance = ref(null);
 // 创建 axios 实例
 const service = axios.create({
   baseURL: import.meta.env.VITE_APP_BASE_API,
@@ -15,6 +25,7 @@ const service = axios.create({
 // 请求拦截器
 service.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    loadingInstance.value = ElLoading.service(loadingConfig);
     const accessToken = getAccessToken();
     // 如果 Authorization 设置为 no-auth，则不携带 Token
     if (config.headers.Authorization !== "no-auth" && accessToken) {
@@ -29,6 +40,7 @@ service.interceptors.request.use(
 // 响应拦截器
 service.interceptors.response.use(
   (response: AxiosResponse) => {
+    loadingInstance.value?.close();
     // 如果响应是二进制流，则直接返回，用于下载文件、Excel 导出等
     if (response.config.responseType === "blob") {
       return response;
@@ -41,6 +53,7 @@ service.interceptors.response.use(
     return Promise.reject(new Error(msg || "Error"));
   },
   async (error) => {
+    loadingInstance.value?.close();
     console.error("request error", error); // for debug
     const { config, response } = error;
     if (response) {

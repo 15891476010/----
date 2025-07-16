@@ -296,7 +296,6 @@ const handleQuery = async () => {
       name: "全部分类",
       child: [],
     });
-    console.log("分类数据:", res);
   } catch (error) {
     console.error("获取分类失败:", error);
   }
@@ -313,7 +312,7 @@ const fileQueryParams = reactive<AttachmentPageQuery>({
   name: "",
   pid: "",
   pageNum: 1,
-  pageSize: 12,
+  pageSize: 14,
 });
 
 // 模拟图片数据

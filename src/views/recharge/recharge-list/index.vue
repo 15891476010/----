@@ -2,8 +2,19 @@
   <div class="app-container">
     <div class="search-bar">
       <el-form ref="queryFormRef" :model="queryParams" :inline="true">
+        <el-form-item label="订单号" prop="orderNo">
+          <el-input
+            v-model="queryParams.orderNo"
+            placeholder="订单号"
+            clearable
+            @keyup.enter="handleQuery()"
+          />
+        </el-form-item>
         <el-form-item label="充值金额" prop="price">
           <el-input-number v-model="queryParams.price" placeholder="充值金额" />
+        </el-form-item>
+        <el-form-item label="当前充值币种" prop="currency">
+          <dict v-model="queryParams.currency" code="currency" />
         </el-form-item>
         <el-form-item label="收款人姓名" prop="name">
           <el-input
@@ -12,9 +23,6 @@
             clearable
             @keyup.enter="handleQuery()"
           />
-        </el-form-item>
-        <el-form-item label="当前充值币种" prop="currency">
-          <dict v-model="queryParams.currency" code="currency" />
         </el-form-item>
         <el-form-item label="当前充值状态" prop="status">
           <dict v-model="queryParams.status" code="recharge_status_dict" />
@@ -82,7 +90,28 @@
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column key="id" label="id" prop="id" min-width="150" align="center" />
+        <el-table-column key="id" label="充值方式id" prop="id" min-width="150" align="center" />
+        <el-table-column
+          key="userId"
+          label="充值用户id"
+          prop="userId"
+          min-width="150"
+          align="center"
+        />
+        <el-table-column
+          key="payerName"
+          label="付款人姓名"
+          prop="payerName"
+          min-width="150"
+          align="center"
+        />
+        <el-table-column
+          key="orderNo"
+          label="订单号"
+          prop="orderNo"
+          min-width="150"
+          align="center"
+        />
         <el-table-column key="img" label="收款码图片" prop="img" min-width="150" align="center">
           <template #default="scope">
             <el-image
@@ -93,19 +122,10 @@
           </template>
         </el-table-column>
         <el-table-column key="price" label="充值金额" prop="price" min-width="150" align="center" />
-        <el-table-column key="name" label="收款人姓名" prop="name" min-width="150" align="center" />
         <el-table-column
-          key="address"
-          label="银行卡号"
-          prop="address"
-          min-width="150"
-          align="center"
-        />
-        <el-table-column key="bank" label="所属银行" prop="bank" min-width="150" align="center" />
-        <el-table-column
-          key="bankAddress"
-          label="银行卡开户地"
-          prop="bankAddress"
+          key="amount"
+          label="实际到账金额"
+          prop="amount"
           min-width="150"
           align="center"
         />
@@ -114,6 +134,25 @@
             <DictLabel v-model="scope.row.currency" code="currency" />
           </template>
         </el-table-column>
+        <el-table-column key="name" label="收款人姓名" prop="name" min-width="150" align="center" />
+        <el-table-column key="rete" label="单笔汇率" prop="rete" min-width="150" align="center" />
+        <el-table-column key="bank" label="所属银行" prop="bank" min-width="150" align="center" />
+        <el-table-column
+          key="address"
+          label="当收款方式为usdt时这里填写usdt地址，当是银行卡时则填写银行卡号"
+          prop="address"
+          min-width="150"
+          align="center"
+        />
+        <el-table-column
+          key="bankAddress"
+          label="银行卡开户地"
+          prop="bankAddress"
+          min-width="150"
+          align="center"
+        />
+        <el-table-column key="common" label="备注" prop="common" min-width="150" align="center" />
+        <el-table-column key="sort" label="排序" prop="sort" min-width="150" align="center" />
         <el-table-column label="当前充值状态" width="150" align="center">
           <template #default="scope">
             <DictLabel v-model="scope.row.status" code="recharge_status_dict" />
@@ -180,8 +219,12 @@
           <el-input v-model="formData.userId" placeholder="充值用户id" />
         </el-form-item>
 
+        <el-form-item label="订单号" prop="orderNo">
+          <el-input v-model="formData.orderNo" placeholder="订单号" />
+        </el-form-item>
+
         <el-form-item label="收款码图片" prop="img">
-          <ElButton type="primary" @click="handleChooseIcon">img</ElButton>
+          <ElButton type="primary" @click="handleChooseimgIcon">img</ElButton>
           <el-image
             v-if="formData.img"
             style="width: 100px; height: 100px"
@@ -194,24 +237,42 @@
           <el-input-number v-model="formData.price" placeholder="充值金额" />
         </el-form-item>
 
-        <el-form-item label="收款人姓名" prop="name">
-          <el-input v-model="formData.name" placeholder="收款人姓名" />
+        <el-form-item label="实际到账金额" prop="amount">
+          <el-input-number v-model="formData.amount" placeholder="实际到账金额" />
         </el-form-item>
 
-        <el-form-item label="银行卡号" prop="address">
-          <el-input v-model="formData.address" placeholder="银行卡号" />
+        <el-form-item label="当前充值币种" prop="currency">
+          <dict v-model="formData.currency" code="currency" />
+        </el-form-item>
+
+        <el-form-item label="收款人姓名" prop="name">
+          <el-input v-model="formData.name" placeholder="收款人姓名" />
         </el-form-item>
 
         <el-form-item label="所属银行" prop="bank">
           <el-input v-model="formData.bank" placeholder="所属银行" />
         </el-form-item>
 
+        <el-form-item
+          label="当收款方式为usdt时这里填写usdt地址，当是银行卡时则填写银行卡号"
+          prop="address"
+        >
+          <el-input
+            v-model="formData.address"
+            placeholder="当收款方式为usdt时这里填写usdt地址，当是银行卡时则填写银行卡号"
+          />
+        </el-form-item>
+
         <el-form-item label="银行卡开户地" prop="bankAddress">
           <el-input v-model="formData.bankAddress" placeholder="银行卡开户地" />
         </el-form-item>
 
-        <el-form-item label="当前充值币种" prop="currency">
-          <dict v-model="formData.currency" code="currency" />
+        <el-form-item label="备注" prop="common">
+          <el-input v-model="formData.common" type="textarea" placeholder="备注" />
+        </el-form-item>
+
+        <el-form-item label="排序" prop="sort">
+          <el-input v-model="formData.sort" placeholder="排序" />
         </el-form-item>
 
         <el-form-item label="当前充值状态" prop="status">
@@ -225,8 +286,14 @@
         </div>
       </template>
     </el-dialog>
-    <ElDialog v-model="isShowPicture" width="90vw" title="选择图标" align-center destroy-on-close>
-      <PictureCom :choose-btn="true" @choose="handleChoose" />
+    <ElDialog
+      v-model="isShowimgPicture"
+      width="90vw"
+      title="选择图标"
+      align-center
+      destroy-on-close
+    >
+      <PictureCom :choose-btn="true" @choose="handleChooseimg" />
     </ElDialog>
   </div>
 </template>
@@ -237,9 +304,9 @@ defineOptions({
   inheritAttrs: false,
 });
 import { getIndexData } from "@/utils/auth";
-const indexData = getIndexData();
 import PictureCom from "@/views/maintain/picture/index.vue";
-const isShowPicture = ref(false);
+const indexData = getIndexData();
+const isShowimgPicture = ref(false);
 
 import RechargeListAPI, {
   RechargeListPageVO,
@@ -272,7 +339,16 @@ const dialog = reactive({
 const formData = reactive<RechargeListForm>({});
 
 // 用户充值列表表单校验规则
-const rules = reactive({});
+const rules = reactive({
+  price: [{ required: true, message: "请输入充值金额", trigger: "blur" }],
+  address: [
+    {
+      required: true,
+      message: "请输入当收款方式为usdt时这里填写usdt地址，当是银行卡时则填写银行卡号",
+      trigger: "blur",
+    },
+  ],
+});
 
 /** 查询用户充值列表 */
 function handleQuery() {
@@ -375,12 +451,12 @@ function handleDelete(id?: number) {
   );
 }
 
-function handleChooseIcon() {
-  isShowPicture.value = true;
+function handleChooseimgIcon() {
+  isShowimgPicture.value = true;
 }
-function handleChoose(data: any) {
+function handleChooseimg(data: any) {
   formData.img = data.sattDir;
-  isShowPicture.value = false;
+  isShowimgPicture.value = false;
 }
 
 onMounted(() => {

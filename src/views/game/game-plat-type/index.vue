@@ -18,31 +18,14 @@
             @keyup.enter="handleQuery()"
           />
         </el-form-item>
-        <el-form-item label="支持的币种" prop="currencys">
-          <el-select
-            v-model="queryParams.currencys"
-            placeholder="请选择支持的币种"
-            clearable
-            multiple
-            style="width: 200px"
-            @change="handleQuery()"
-          >
-            <el-option
-              v-for="item in currencysOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="支持的游戏类型" prop="gameType">
+        <el-form-item label="游戏类型" prop="gameType">
           <el-select
             v-model="queryParams.gameType"
-            placeholder="请选择支持的游戏类型"
+            placeholder="请选择游戏类型"
+            size="small"
+            style="width: 240px"
             clearable
-            multiple
-            style="width: 200px"
-            @change="handleQuery"
+            @change="handleQuery()"
           >
             <el-option
               v-for="item in options"
@@ -51,6 +34,12 @@
               :value="item.value"
             />
           </el-select>
+        </el-form-item>
+        <el-form-item label="状态" prop="status">
+          <dict v-model="queryParams.status" code="sysConfigDict" />
+        </el-form-item>
+        <el-form-item label="是否显示标题" prop="isShowTitle">
+          <dict v-model="queryParams.isShowTitle" code="sysConfigDict" />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleQuery">
@@ -95,7 +84,7 @@
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column key="id" label="id" prop="id" min-width="55" align="center" />
+        <el-table-column key="id" label="id" prop="id" min-width="50" align="center" />
         <el-table-column
           key="platTypeName"
           label="平台名称"
@@ -110,30 +99,18 @@
           min-width="150"
           align="center"
         />
-        <el-table-column label="支持的币种" width="150" align="center">
+        <el-table-column key="merchantQuota" label="平台余额" min-width="150" align="center">
           <template #default="scope">
-            <el-tag
-              v-for="(item, index) in scope.row.currencys"
-              :key="index"
-              size="small"
-              :type="index % 2 === 0 ? 'primary' : 'success'"
-            >
-              {{ item }}
-            </el-tag>
+            <el-tag type="success">{{ scope.row.merchantQuota }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="支持的游戏类型" min-width="150" align="center">
-          <template #default="scope">
-            <el-tag
-              v-for="(item, index) in scope.row.gameType"
-              :key="index"
-              size="small"
-              :type="index % 2 === 0 ? 'primary' : 'success'"
-            >
-              {{ getOptionsKey(item) }}
-            </el-tag>
-          </template>
-        </el-table-column>
+        <el-table-column
+          key="gameType"
+          label="游戏类型"
+          prop="gameTypeHanZi"
+          min-width="150"
+          align="center"
+        />
         <el-table-column
           key="gameCode"
           label="游戏代码"
@@ -142,27 +119,30 @@
           align="center"
         />
         <el-table-column
-          key="gameMaterial"
-          label="游戏素材"
-          prop="gameMaterial"
+          key="subName"
+          label="副标题"
+          prop="subName"
           min-width="150"
           align="center"
         />
         <el-table-column
-          key="materialAccount"
-          label="游戏素材账号"
-          prop="materialAccount"
+          key="smallIcon"
+          label="小图标"
+          prop="smallIcon"
           min-width="150"
           align="center"
-        />
-        <el-table-column
-          key="materialPwd"
-          label="游戏素材密码"
-          prop="materialPwd"
-          min-width="150"
-          align="center"
-        />
-        <el-table-column key="icon" label="平台图标" prop="icon" min-width="150" align="center">
+        >
+          <template #default="scope">
+            <el-image
+              v-if="scope.row.smallIcon"
+              style="width: 50px; height: 50px"
+              :src="indexData.imagePrefix + scope.row.smallIcon"
+              fit="contain"
+            />
+            <el-tag v-else type="danger">图片未上传</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column key="icon" label="手机图标" prop="icon" min-width="150" align="center">
           <template #default="scope">
             <el-image
               v-if="scope.row.icon"
@@ -170,15 +150,19 @@
               :src="indexData.imagePrefix + scope.row.icon"
               fit="contain"
             />
+            <el-tag v-else type="danger">图片未上传</el-tag>
           </template>
         </el-table-column>
-        <el-table-column
-          key="status"
-          label="状态(是否维修)"
-          prop="status"
-          min-width="150"
-          align="center"
-        />
+        <el-table-column label="是否显示标题" width="150" align="center">
+          <template #default="scope">
+            <DictLabel v-model="scope.row.isShowTitle" code="sysConfigDict" />
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="150" align="center">
+          <template #default="scope">
+            <DictLabel v-model="scope.row.status" code="sysConfigDict" />
+          </template>
+        </el-table-column>
         <el-table-column key="sort" label="排序" prop="sort" min-width="150" align="center" />
         <el-table-column
           key="createTime"
@@ -201,7 +185,7 @@
               type="success"
               size="small"
               link
-              @click="updateGameList(scope.row)"
+              @click="handleUpdateGame(scope.row)"
             >
               <template #icon><Edit /></template>
               更新游戏
@@ -243,7 +227,7 @@
     <el-dialog
       v-model="dialog.visible"
       :title="dialog.title"
-      width="50%"
+      width="50vw"
       @close="handleCloseDialog"
     >
       <el-form ref="dataFormRef" :model="formData" :rules="rules" label-width="100px">
@@ -255,30 +239,13 @@
           <el-input v-model="formData.platType" placeholder="平台参数" />
         </el-form-item>
 
-        <el-form-item label="支持的币种" prop="currencys">
-          <el-select
-            v-model="formData.currencys"
-            placeholder="请选择支持的币种"
-            clearable
-            multiple
-            style="width: 200px"
-          >
-            <el-option
-              v-for="item in currencysOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-
-        <el-form-item label="支持的游戏类型" prop="gameType">
+        <el-form-item label="游戏类型" prop="gameType">
           <el-select
             v-model="formData.gameType"
-            placeholder="请选择支持的游戏类型"
+            placeholder="请选择游戏类型"
+            size="small"
+            style="width: 240px"
             clearable
-            multiple
-            style="width: 200px"
           >
             <el-option
               v-for="item in options"
@@ -293,20 +260,22 @@
           <el-input v-model="formData.gameCode" placeholder="游戏代码" />
         </el-form-item>
 
-        <el-form-item label="游戏素材" prop="gameMaterial">
-          <el-input v-model="formData.gameMaterial" placeholder="游戏素材" />
+        <el-form-item label="副标题" prop="subName">
+          <el-input v-model="formData.subName" placeholder="副标题" />
         </el-form-item>
 
-        <el-form-item label="游戏素材账号" prop="materialAccount">
-          <el-input v-model="formData.materialAccount" placeholder="游戏素材账号" />
+        <el-form-item label="小图标" prop="smallIcon">
+          <ElButton type="primary" @click="handleChoosesmallIconIcon">smallIcon</ElButton>
+          <el-image
+            v-if="formData.smallIcon"
+            style="width: 100px; height: 100px"
+            :src="indexData.imagePrefix + formData.smallIcon"
+            fit="contain"
+          />
         </el-form-item>
 
-        <el-form-item label="游戏素材密码" prop="materialPwd">
-          <el-input v-model="formData.materialPwd" placeholder="游戏素材密码" />
-        </el-form-item>
-
-        <el-form-item label="平台图标" prop="icon">
-          <ElButton type="primary" @click="handleChooseIcon">icon</ElButton>
+        <el-form-item label="手机图标" prop="icon">
+          <ElButton type="primary" @click="handleChooseiconIcon">icon</ElButton>
           <el-image
             v-if="formData.icon"
             style="width: 100px; height: 100px"
@@ -315,8 +284,12 @@
           />
         </el-form-item>
 
-        <el-form-item label="状态(是否维修)" prop="status">
-          <el-switch v-model="formData.status" :active-value="true" :inactive-value="false" />
+        <el-form-item label="是否显示标题" prop="isShowTitle">
+          <dict v-model="formData.isShowTitle" code="sysConfigDict" />
+        </el-form-item>
+
+        <el-form-item label="状态" prop="status">
+          <dict v-model="formData.status" code="sysConfigDict" />
         </el-form-item>
 
         <el-form-item label="排序" prop="sort">
@@ -330,8 +303,23 @@
         </div>
       </template>
     </el-dialog>
-    <ElDialog v-model="isShowPicture" width="90vw" title="选择图标" align-center destroy-on-close>
-      <PictureCom :choose-btn="true" @choose="handleChoose" />
+    <ElDialog
+      v-model="isShowsmallIconPicture"
+      width="90vw"
+      title="选择图标"
+      align-center
+      destroy-on-close
+    >
+      <PictureCom :choose-btn="true" @choose="handleChoosesmallIcon" />
+    </ElDialog>
+    <ElDialog
+      v-model="isShowiconPicture"
+      width="90vw"
+      title="选择图标"
+      align-center
+      destroy-on-close
+    >
+      <PictureCom :choose-btn="true" @choose="handleChooseicon" />
     </ElDialog>
   </div>
 </template>
@@ -342,12 +330,13 @@ defineOptions({
   inheritAttrs: false,
 });
 import { getIndexData } from "@/utils/auth";
-const indexData = getIndexData();
-import PictureCom from "@/views/maintain/picture/index.vue";
-const isShowPicture = ref(false);
 import GameCategoryAPI from "@/api/game/game-category";
-import { useDictStore } from "@/store";
-const dictStore = useDictStore();
+import PictureCom from "@/views/maintain/picture/index.vue";
+const indexData = getIndexData();
+const isShowsmallIconPicture = ref(false);
+const isShowiconPicture = ref(false);
+
+const options = ref([]);
 
 import GamePlatTypeAPI, {
   GamePlatTypePageVO,
@@ -362,14 +351,10 @@ const loading = ref(false);
 const removeIds = ref<number[]>([]);
 const total = ref(0);
 
-const options = ref([]);
-
 const queryParams = reactive<GamePlatTypePageQuery>({
   pageNum: 1,
   pageSize: 10,
 });
-
-const currencysOptions = ref([]);
 
 // 游戏平台列表表格数据
 const pageData = ref<GamePlatTypePageVO[]>([]);
@@ -387,8 +372,7 @@ const formData = reactive<GamePlatTypeForm>({});
 const rules = reactive({
   platTypeName: [{ required: true, message: "请输入平台名称", trigger: "blur" }],
   platType: [{ required: true, message: "请输入平台参数", trigger: "blur" }],
-  currencys: [{ required: true, message: "请输入支持的币种", trigger: "blur" }],
-  gameType: [{ required: true, message: "请输入支持的游戏类型", trigger: "blur" }],
+  gameType: [{ required: true, message: "请输入游戏类型", trigger: "blur" }],
 });
 
 /** 查询游戏平台列表 */
@@ -492,38 +476,35 @@ function handleDelete(id?: number) {
   );
 }
 
-function handleChooseIcon() {
-  isShowPicture.value = true;
+function handleChoosesmallIconIcon() {
+  isShowsmallIconPicture.value = true;
 }
-function handleChoose(data: any) {
+function handleChoosesmallIcon(data: any) {
+  formData.smallIcon = data.sattDir;
+  isShowsmallIconPicture.value = false;
+}
+function handleChooseiconIcon() {
+  isShowiconPicture.value = true;
+}
+function handleChooseicon(data: any) {
   formData.icon = data.sattDir;
-  isShowPicture.value = false;
+  isShowiconPicture.value = false;
 }
 
 async function getOptions() {
   const res = await GameCategoryAPI.getOptions();
+  console.log(res);
   options.value = res;
-  await dictStore.loadDictItems("currency");
-  currencysOptions.value = dictStore.getDictItems("currency");
 }
 
-function getOptionsKey(value: string) {
-  return options.value.find((item: any) => item.value === value)?.label;
+async function handleUpdateGame(item: any) {
+  const res = await GamePlatTypeAPI.getGamePlatType(item.platType);
+  console.log(res);
+  ElMessage.success(res.message);
 }
 
-function updateGameList(row: any) {
-  console.log(row);
-  loading.value = true;
-  GamePlatTypeAPI.getGamePlatType(row.platType)
-    .then(() => {
-      ElMessage.success("更新成功");
-      handleResetQuery();
-    })
-    .finally(() => (loading.value = false));
-}
-
-onMounted(() => {
+onMounted(async () => {
   handleQuery();
-  getOptions();
+  await getOptions();
 });
 </script>

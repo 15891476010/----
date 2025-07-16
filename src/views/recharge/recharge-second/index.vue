@@ -77,6 +77,11 @@
         <el-table-column key="id" label="id" prop="id" min-width="150" align="center" />
         <el-table-column key="pid" label="分类id" prop="pid" min-width="150" align="center" />
         <el-table-column key="name" label="名称" prop="name" min-width="150" align="center" />
+        <el-table-column key="amountList" label="金额列表" align="center" min-width="200">
+          <template #default="scope">
+            <el-tag v-for="item in scope.row.amountList.split(',')" :key="item">{{ item }}</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column key="icon" label="图标" prop="icon" min-width="150" align="center">
           <template #default="scope">
             <el-image
@@ -219,6 +224,10 @@
 
         <el-form-item label="名称" prop="name">
           <el-input v-model="formData.name" placeholder="名称" />
+        </el-form-item>
+
+        <el-form-item label="金额列表" prop="amountList">
+          <el-input v-model="formData.amountList" placeholder="金额列表" />
         </el-form-item>
 
         <el-form-item label="图标" prop="icon">
